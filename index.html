@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baithak Chai & Cafe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #e67e22; --dark: #2d3436; --bg: #f8f9fa; --success: #27ae60; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); margin: 0; padding-bottom: 120px; }
+        
+        /* Header with Double Logo */
+        header { 
+            background: white; padding: 10px; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        header img { height: 50px; width: 50px; border-radius: 50%; object-fit: cover; }
+        .header-text { text-align: center; flex: 1; }
+        header h1 { margin: 0; font-size: 18px; color: #d35400; font-weight: 800; }
+        header p { margin: 0; font-size: 10px; color: #7f8c8d; }
+
+        /* Menu Styles */
+        .nav-scroller { display: flex; overflow-x: auto; padding: 10px; background: #fff; gap: 10px; border-bottom: 1px solid #eee; position: sticky; top: 70px; z-index: 999; }
+        .nav-item { padding: 8px 15px; background: #f1f1f1; border-radius: 20px; font-size: 12px; text-decoration: none; color: #555; white-space: nowrap; }
+        .container { padding: 15px; max-width: 600px; margin: auto; }
+        .section-title { font-size: 18px; margin: 20px 0 10px; font-weight: 600; border-left: 4px solid var(--primary); padding-left: 10px; }
+        .menu-item { background: white; display: flex; justify-content: space-between; align-items: center; padding: 15px; border-radius: 15px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .item-info h3 { margin: 0; font-size: 14px; }
+        .item-info p { margin: 4px 0 0; color: var(--primary); font-weight: 600; }
+
+        /* Buttons */
+        .add-initial { background: #fff; border: 1px solid var(--success); color: var(--success); padding: 5px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .add-btn-container { display: flex; align-items: center; background: var(--success); color: white; border-radius: 8px; overflow: hidden; }
+        .add-btn-container button { border: none; background: transparent; color: white; width: 30px; height: 30px; font-size: 18px; font-weight: bold; cursor: pointer; }
+        .qty { width: 25px; text-align: center; }
+
+        /* Payment Modal */
+        #paymentModal { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.8); z-index: 3000; justify-content: center; align-items: center; flex-direction: column;
+        }
+        .modal-content { background: white; padding: 20px; border-radius: 20px; text-align: center; width: 85%; max-width: 400px; }
+        .qr-img { width: 100%; max-width: 250px; margin: 15px 0; border: 5px solid #eee; }
+        .close-btn { margin-top: 15px; background: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 10px; }
+
+        /* Footer */
+        .cart-strip { position: fixed; bottom: 20px; left: 15px; right: 15px; background: var(--success); color: white; padding: 18px; border-radius: 12px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 10px 20px rgba(0,0,0,0.2); z-index: 2000; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="logo.jpg.jpeg" alt="Logo">
+    <div class="header-text">
+        <h1>BAITHAK CAFE</h1>
+        <p>CHAI & SNACKS</p>
+    </div>
+    <img src="logo.jpg.jpeg" alt="Logo">
+</header>
+
+<div class="nav-scroller">
+    <a href="#cig" class="nav-item">🚬 Cigarettes</a>
+    <a href="#chips" class="nav-item">🍟 Snacks (₹10)</a>
+</div>
+
+<div class="container">
+    <div id="cig" class="section-title">Cigarettes</div>
+    <div id="cig-list"></div>
+    <div id="chips" class="section-title">Chips & Snacks (₹10)</div>
+    <div id="chips-list"></div>
+</div>
+
+<div class="cart-strip" id="cartStrip" onclick="showPayment()">
+    <div><span id="cartCount">0</span> Item | Total: ₹<span id="cartTotal">0</span></div>
+    <div style="font-weight: bold;">PAY NOW &rarr;</div>
+</div>
+
+<div id="paymentModal">
+    <div class="modal-content">
+        <h3>Final Amount: ₹<span id="modalTotal">0</span></h3>
+        <p>Scan to Pay with any App</p>
+        <img src="qr.jpg.jpeg" class="qr-img" alt="Payment QR">
+        <p style="font-size: 12px; color: #666;">UPI ID: paytmqr6uphug@ptys</p>
+        <button class="close-btn" onclick="closeModal()">Back to Menu</button>
+    </div>
+</div>
+
+<script>
+    const cigs = [
+        ["Marbolo Advance", 30], ["Marbolo Double Switch", 30], ["Marbolo Hard", 30], ["Marbolo Lite", 30],
+        ["Marbolo Clowmix", 30], ["Marbolo Vista", 30], ["Four Square", 15], ["White Crush", 15],
+        ["Black Crush", 15], ["Tropical", 15], ["Variyali", 15], ["Marbolo Small Advance", 18],
+        ["Gold Flake", 18], ["Indimint", 18], ["Gold Flake King", 30], ["Gold Flake Lite", 30],
+        ["Classic Mild", 30], ["Classic Ultra Mild", 30], ["Classic Regular", 30], ["Benson", 30],
+        ["Classic Connect", 30], ["Wills", 18], ["Stellar Shift", 25], ["Classic Double Brust", 30]
+    ];
+
+    const chips = ["Balaji Masala Waffer", "Balaji Salted", "Balaji Tomato", "Balaji Chat Chaska", "Balaji Cream & Onion", "Balaji Bizzy", "Crunchex Masala", "Crunchex Salted", "Masala Rumbles", "Rumbles Fudinaa", "Masala Nachos", "Cheese Nachos", "Wheels", "Sing Bhujiya", "Masala Sing", "Banana Waffer", "Mug Daal", "Chanan Daal", "Chataka Pataka", "Tikha Mitha Mix", "Katak Batak", "Tornado", "Masala Popring", "Cheese Popring", "Balaji Masala Sev Mamra", "Balaji Mora Sev Mamra", "Real Masala Sev Mamra", "Real Mora Sev Mamra", "Lays Masala", "Lays Cream & Onion", "Cream Salted", "Kurkure Puffcorn", "Kurkure Solid Masti", "Kurkure Masala Munch", "Kurkure Chilly Chatka", "Kurkure Schezwan", "Kurkure Green Chatni", "Balaji Punjabi Tadka", "Bites Mori Papdi", "Bites Tikhi Papdi", "Balaji Alu Sev", "Balaji Ratlami Sev", "Balaji Tikho Chevdo", "Bites Sweet Chevdo"];
+
+    let cart = {};
+    let totalAmount = 0;
+
+    function render() {
+        document.getElementById('cig-list').innerHTML = cigs.map((it, i) => createHTML('c'+i, it[0], it[1])).join('');
+        document.getElementById('chips-list').innerHTML = chips.map((it, i) => createHTML('s'+i, it, 10)).join('');
+    }
+
+    function createHTML(id, name, price) {
+        return `<div class="menu-item"><div class="item-info"><h3>${name}</h3><p>₹${price}</p></div>
+                <div id="btn-${id}">${cart[id] ? `<div class="add-btn-container"><button onclick="upd('${id}',-1,'${name}',${price})">−</button><div class="qty">${cart[id].qty}</div><button onclick="upd('${id}',1,'${name}',${price})">+</button></div>` : `<button class="add-initial" onclick="upd('${id}',1,'${name}',${price})">ADD</button>`}</div></div>`;
+    }
+
+    function upd(id, ch, name, pr) {
+        if(!cart[id]) cart[id] = {qty:0, name:name, price:pr};
+        cart[id].qty += ch;
+        if(cart[id].qty <= 0) delete cart[id];
+        calc(); render();
+    }
+
+    function calc() {
+        totalAmount = 0; let count = 0;
+        for(let k in cart) { totalAmount += cart[k].qty * cart[k].price; count += cart[k].qty; }
+        document.getElementById('cartStrip').style.display = count > 0 ? 'flex' : 'none';
+        document.getElementById('cartCount').innerText = count;
+        document.getElementById('cartTotal').innerText = totalAmount;
+    }
+
+    function showPayment() {
+        document.getElementById('modalTotal').innerText = totalAmount;
+        document.getElementById('paymentModal').style.display = 'flex';
+        // મોબાઉલ માટે ડાયરેક્ટ UPI ઓપન કરવાનો પ્રયાસ
+        window.location.href = `upi://pay?pa=paytmqr6uphug@ptys&pn=Baithak%20Cafe&am=${totalAmount}&cu=INR`;
+    }
+
+    function closeModal() { document.getElementById('paymentModal').style.display = 'none'; }
+    render();
+</script>
+
+</body>
+</html>
